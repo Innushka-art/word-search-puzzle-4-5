@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Search Puzzles</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .puzzle-selector {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .puzzle-selector button {
+            padding: 15px 40px;
+            margin: 0 10px;
+            background: white;
+            color: #f5576c;
+            border: 3px solid white;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .puzzle-selector button:hover {
+            background: #f5576c;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .puzzle-selector button.active {
+            background: #f5576c;
+            color: white;
+        }
+        .container {
+            display: flex;
+            gap: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .grid-section {
+            flex: 2;
+        }
+        .word-grid {
+            display: inline-grid;
+            gap: 2px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .grid-15 {
+            grid-template-columns: repeat(15, 40px);
+        }
+        .cell {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            background: white;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            border-radius: 5px;
+        }
+        .cell:hover {
+            background: #f5f5f5;
+            transform: scale(1.05);
+        }
+        .cell.selected {
+            background: #f5576c;
+            color: white;
+            border-color: #e63946;
+        }
+        .cell.found {
+            background: #ff758f;
+            color: white;
+            border-color: #f5576c;
+        }
+        .words-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        .words-section h2 {
+            color: #333;
+            border-bottom: 3px solid #f5576c;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .word-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .word-item {
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border-left: 4px solid #f5576c;
+        }
+        .word-item.found {
+            background: #ffe0e5;
+            border-left-color: #f5576c;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        .stats {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff0f3;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stats h3 {
+            margin: 0 0 10px 0;
+            color: #f5576c;
+        }
+        .progress-bar {
+            height: 25px;
+            background: #ddd;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            background: #f5576c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #f093fb;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .puzzle {
+            display: none;
+        }
+        .puzzle.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Word Search Puzzles - Parts 4-5</h1>
+    
+    <div class="puzzle-selector">
+        <button onclick="switchPuzzle(1)" id="btn1" class="active">Puzzle 1 (15 words)</button>
+        <button onclick="switchPuzzle(2)" id="btn2">Puzzle 2 (15 words)</button>
+    </div>
+
+    <div id="puzzle1" class="puzzle active">
+        <div class="container">
+            <div class="grid-section">
+                <div class="word-grid grid-15" id="grid1"></div>
+            </div>
+            <div class="words-section">
+                <h2>Find These Words:</h2>
+                <div class="word-list" id="wordList1"></div>
+                <div class="stats">
+                    <h3>Progress</h3>
+                    <p id="statsText1">0 of 15 words found</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar1" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                <button onclick="showAllWords(1)">Show All Words</button>
+                <button onclick="resetGame(1)">New Game</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="puzzle2" class="puzzle">
+        <div class="container">
+            <div class="grid-section">
+                <div class="word-grid grid-15" id="grid2"></div>
+            </div>
+            <div class="words-section">
+                <h2>Find These Words:</h2>
+                <div class="word-list" id="wordList2"></div>
+                <div class="stats">
+                    <h3>Progress</h3>
+                    <p id="statsText2">0 of 15 words found</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar2" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                <button onclick="showAllWords(2)">Show All Words</button>
+                <button onclick="resetGame(2)">New Game</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wordSets = {
+            1: ['AWHILE', 'AGAINST', 'ALLTHETIME', 'ALMOST', 'BELIEVE', 'BOTH', 'COLLECT', 
+                'COMEHOME', 'COMPETITION', 'COULD', 'DATE', 'EXCELLENT', 'FEELWELL', 'FULL', 'GETBETTER'],
+            2: ['GETTHEFLU', 'INVITE', 'KEEP', 'KISS', 'MEAN', 'MEDICAL', 'MESSAGE',
+                'MISS', 'MUCH', 'NURSE', 'ONLY', 'PERFECT', 'POCKET', 'REALLY', 'SEE', 'SHOULD', 'SORRY', 'TASTY', 'TELLASTORY']
+        };
+
+        const gridSize = 15;
+        let grids = {1: [], 2: []};
+        let selectedCells = {1: [], 2: []};
+        let foundWords = {1: new Set(), 2: new Set()};
+        let wordPositions = {1: {}, 2: {}};
+        let isSelecting = {1: false, 2: false};
+        let currentPuzzle = 1;
+
+        function switchPuzzle(num) {
+            document.getElementById('puzzle1').classList.remove('active');
+            document.getElementById('puzzle2').classList.remove('active');
+            document.getElementById('btn1').classList.remove('active');
+            document.getElementById('btn2').classList.remove('active');
+            
+            document.getElementById('puzzle' + num).classList.add('active');
+            document.getElementById('btn' + num).classList.add('active');
+            currentPuzzle = num;
+        }
+
+        function createGrid(puzzleNum) {
+            const words = wordSets[puzzleNum];
+            grids[puzzleNum] = Array(gridSize).fill().map(() => Array(gridSize).fill(''));
+            wordPositions[puzzleNum] = {};
+            
+            words.forEach(word => placeWord(word, puzzleNum));
+            
+            for (let i = 0; i < gridSize; i++) {
+                for (let j = 0; j < gridSize; j++) {
+                    if (grids[puzzleNum][i][j] === '') {
+                        grids[puzzleNum][i][j] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+                    }
+                }
+            }
+        }
+
+        function placeWord(word, puzzleNum) {
+            const directions = [
+                [0, 1],   // horizontal
+                [1, 0],   // vertical
+                [1, 1],   // diagonal down-right
+                [-1, 1],  // diagonal up-right
+            ];
+            
+            let placed = false;
+            let attempts = 0;
+            
+            while (!placed && attempts < 100) {
+                const dir = directions[Math.floor(Math.random() * directions.length)];
+                const row = Math.floor(Math.random() * gridSize);
+                const col = Math.floor(Math.random() * gridSize);
+                
+                if (canPlaceWord(word, row, col, dir, puzzleNum)) {
+                    const positions = [];
+                    for (let i = 0; i < word.length; i++) {
+                        grids[puzzleNum][row + dir[0] * i][col + dir[1] * i] = word[i];
+                        positions.push([row + dir[0] * i, col + dir[1] * i]);
+                    }
+                    wordPositions[puzzleNum][word] = positions;
+                    placed = true;
+                }
+                attempts++;
+            }
+        }
+
+        function canPlaceWord(word, row, col, dir, puzzleNum) {
+            for (let i = 0; i < word.length; i++) {
+                const r = row + dir[0] * i;
+                const c = col + dir[1] * i;
+                
+                if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) return false;
+                if (grids[puzzleNum][r][c] !== '' && grids[puzzleNum][r][c] !== word[i]) return false;
+            }
+            return true;
+        }
+
+        function renderGrid(puzzleNum) {
+            const gridElement = document.getElementById('grid' + puzzleNum);
+            gridElement.innerHTML = '';
+            
+            grids[puzzleNum].forEach((row, i) => {
+                row.forEach((cell, j) => {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'cell';
+                    cellDiv.textContent = cell;
+                    cellDiv.dataset.row = i;
+                    cellDiv.dataset.col = j;
+                    cellDiv.dataset.puzzle = puzzleNum;
+                    cellDiv.addEventListener('mousedown', startSelection);
+                    cellDiv.addEventListener('mouseenter', continueSelection);
+                    cellDiv.addEventListener('mouseup', endSelection);
+                    gridElement.appendChild(cellDiv);
+                });
+            });
+        }
+
+        function renderWordList(puzzleNum) {
+            const wordListElement = document.getElementById('wordList' + puzzleNum);
+            wordListElement.innerHTML = '';
+            
+            wordSets[puzzleNum].forEach(word => {
+                const wordDiv = document.createElement('div');
+                wordDiv.className = 'word-item' + (foundWords[puzzleNum].has(word) ? ' found' : '');
+                wordDiv.textContent = word;
+                wordListElement.appendChild(wordDiv);
+            });
+        }
+
+        function startSelection(e) {
+            const puzzleNum = parseInt(e.target.dataset.puzzle);
+            isSelecting[puzzleNum] = true;
+            selectedCells[puzzleNum] = [];
+            document.querySelectorAll(`[data-puzzle="${puzzleNum}"].selected`).forEach(c => c.classList.remove('selected'));
+            e.target.classList.add('selected');
+            selectedCells[puzzleNum].push([parseInt(e.target.dataset.row), parseInt(e.target.dataset.col)]);
+        }
+
+        function continueSelection(e) {
+            const puzzleNum = parseInt(e.target.dataset.puzzle);
+            if (isSelecting[puzzleNum]) {
+                const row = parseInt(e.target.dataset.row);
+                const col = parseInt(e.target.dataset.col);
+                
+                if (selectedCells[puzzleNum].length > 0) {
+                    const lastCell = selectedCells[puzzleNum][selectedCells[puzzleNum].length - 1];
+                    const isAdjacent = Math.abs(row - lastCell[0]) <= 1 && Math.abs(col - lastCell[1]) <= 1;
+                    
+                    if (isAdjacent && !selectedCells[puzzleNum].some(c => c[0] === row && c[1] === col)) {
+                        e.target.classList.add('selected');
+                        selectedCells[puzzleNum].push([row, col]);
+                    }
+                }
+            }
+        }
+
+        function endSelection(e) {
+            const puzzleNum = parseInt(e.target.dataset.puzzle);
+            if (isSelecting[puzzleNum]) {
+                isSelecting[puzzleNum] = false;
+                checkWord(puzzleNum);
+            }
+        }
+
+        function checkWord(puzzleNum) {
+            const word = selectedCells[puzzleNum].map(([r, c]) => grids[puzzleNum][r][c]).join('');
+            
+            if (wordSets[puzzleNum].includes(word) && !foundWords[puzzleNum].has(word)) {
+                foundWords[puzzleNum].add(word);
+                selectedCells[puzzleNum].forEach(([r, c]) => {
+                    const cell = document.querySelector(`[data-puzzle="${puzzleNum}"][data-row="${r}"][data-col="${c}"]`);
+                    cell.classList.remove('selected');
+                    cell.classList.add('found');
+                });
+                renderWordList(puzzleNum);
+                updateStats(puzzleNum);
+            } else {
+                document.querySelectorAll(`[data-puzzle="${puzzleNum}"].selected`).forEach(c => c.classList.remove('selected'));
+            }
+            selectedCells[puzzleNum] = [];
+        }
+
+        function updateStats(puzzleNum) {
+            const found = foundWords[puzzleNum].size;
+            const total = wordSets[puzzleNum].length;
+            const percentage = Math.round((found / total) * 100);
+            
+            document.getElementById('statsText' + puzzleNum).textContent = `${found} of ${total} words found`;
+            document.getElementById('progressBar' + puzzleNum).style.width = percentage + '%';
+            document.getElementById('progressBar' + puzzleNum).textContent = percentage + '%';
+            
+            if (found === total) {
+                setTimeout(() => alert('🎉 Congratulations! You found all the words in Puzzle ' + puzzleNum + '!'), 300);
+            }
+        }
+
+        function showAllWords(puzzleNum) {
+            wordSets[puzzleNum].forEach(word => {
+                if (wordPositions[puzzleNum][word] && !foundWords[puzzleNum].has(word)) {
+                    foundWords[puzzleNum].add(word);
+                    wordPositions[puzzleNum][word].forEach(([r, c]) => {
+                        const cell = document.querySelector(`[data-puzzle="${puzzleNum}"][data-row="${r}"][data-col="${c}"]`);
+                        cell.classList.add('found');
+                    });
+                }
+            });
+            renderWordList(puzzleNum);
+            updateStats(puzzleNum);
+        }
+
+        function resetGame(puzzleNum) {
+            foundWords[puzzleNum].clear();
+            createGrid(puzzleNum);
+            renderGrid(puzzleNum);
+            renderWordList(puzzleNum);
+            updateStats(puzzleNum);
+        }
+
+        document.addEventListener('mouseup', () => {
+            isSelecting[1] = false;
+            isSelecting[2] = false;
+        });
+
+        // Initialize both puzzles
+        createGrid(1);
+        createGrid(2);
+        renderGrid(1);
+        renderGrid(2);
+        renderWordList(1);
+        renderWordList(2);
+        updateStats(1);
+        updateStats(2);
+    </script>
+</body>
+</html>
